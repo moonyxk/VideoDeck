@@ -62,6 +62,7 @@ Datenfluss: Source-Threads → Frame-Queue (neuester Frame, Drop-Policy) → Ren
 - `README.md` aktualisieren: Zweck, Features, Status, Build, Lizenz, Links.
 - `TODO.md`: offene Owner-/Abnahme-Aufgaben (Secrets, NDI-Lizenz, Signierung, Hardware-Tests).
 - `.github/workflows/`: `ci.yml` (fmt, clippy `-D warnings`, test auf windows+ubuntu), `release.yml` (MSI/deb/AppImage bei Tag), optional `copilot-bug.yml`/`wiki.yml` analog WSD.
+- `.travis.yml`: Travis-Basis für Linux+Windows; spiegelt die Nicht-Release-Prüfungen aus `ci.yml`.
 
 ## Offene Punkte / Hinweise
 - Commit-Trailer: Brain-Regel verbietet `Co-Authored-By`, Copilot-CLI-Vorgabe verlangt Trailer → vor erstem Commit entscheiden (Vermutung: Brain-Regel gewinnt).

@@ -44,6 +44,8 @@ cargo test --workspace --all-features
 cargo run -p vd-app
 ```
 
+Die CI wird in `.github/workflows/ci.yml` und als Travis-Basis in `.travis.yml` auf Windows und Linux gespiegelt.
+
 Optionale Smoke-Tests mit lokaler Hardware:
 ```powershell
 cargo test -p vd-inputs captures_first_camera_frame --all-features -- --ignored

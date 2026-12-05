@@ -1,0 +1,41 @@
+language: rust
+rust:
+  - stable
+
+os:
+  - linux
+  - windows
+
+dist: jammy
+
+env:
+  global:
+    - CARGO_TERM_COLOR=always
+
+addons:
+  apt:
+    packages:
+      - clang
+      - libclang-dev
+      - libv4l-dev
+      - nasm
+      - pkg-config
+      - libudev-dev
+      - libhidapi-dev
+      - libusb-1.0-0-dev
+      - libxkbcommon-dev
+      - libwayland-dev
+      - libpipewire-0.3-dev
+      - libx11-dev
+      - libxcb1-dev
+      - libgtk-3-dev
+
+before_install:
+  - rustup component add rustfmt clippy
+
+script:
+  - cargo fmt --all -- --check
+  - cargo clippy --workspace --all-targets --all-features -- -D warnings
+  - cargo test --workspace --all-features
+
+cache: cargo

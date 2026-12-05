@@ -40,6 +40,8 @@ Zeitlich begrenzte Untersuchungen riskanter Themen. Pro Spike: Frage, Ergebnis, 
 - **Frage:** `nokhwa` oder eigene MF/V4L2-Schicht?
 - **Ergebnis:** v1 beginnt mit `nokhwa` 0.10.11, Raw-Frame-Zugriff und explizitem MJPEG-Decode. Bei nachgewiesenem Latenz-/Hotplug-Problem folgt eine eigene MF-Source-Reader- bzw. V4L2-Schicht.
 - **Stand:** Adapter, Discovery, Input-Worker und 320×180-Smoke mit einer lokalen UVC-Kamera bestanden.
+- **Geräte-Test 2026-12-05:** „1080p FHD Camera“ unterstützt MJPEG 1080p30 (YUYV 1080p5), lieferte aber in der aktuellen Auto-Exposure-Umgebung stabil 9,9–10,0 reale Frames/s. Rohdaten und MJPEG→RGBA ergaben praktisch denselben Wert; FFmpeg/DirectShow bestätigte 9,8 fps. Maximaler Frame-Abstand 144,3 ms, keine Stalls. Backlight Compensation aus blieb bei 10,0 fps. Der Test ist reproduzierbar und ignoriert in normalen CI-Läufen.
+- **Pipeline-Test:** 90 Frames 1920×1080@30 wurden durch `SourcePump` und FFmpeg-Recorder als MKV geschrieben; 30–31 eindeutige Kamera-Frames wurden bei 10 Hz aktualisiert und im 30-Hz-Output wiederverwendet; `ffprobe` bestätigte 1920×1080, 30/1, 90 Frames.
 - **Quellen:** [nokhwa](https://github.com/l1npengtul/nokhwa), [MF_LOW_LATENCY](https://learn.microsoft.com/en-us/windows/win32/medfound/mf-low-latency), [Source Reader](https://learn.microsoft.com/en-us/windows/win32/medfound/source-reader-attributes).
 - **Akzeptanz:** NV12/YUY2- und MJPEG-HDMI-Dongle 30 Minuten; 1080p60; Drop-Counter, CPU und Latenz; unplug/replug; Windows 11 + Linux.
 

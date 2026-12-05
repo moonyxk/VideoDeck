@@ -253,9 +253,9 @@ impl CameraSource {
         let mut last_error = None;
         let mut camera = None;
         for frame_format in [
+            FrameFormat::MJPEG,
             FrameFormat::NV12,
             FrameFormat::YUYV,
-            FrameFormat::MJPEG,
             FrameFormat::RAWRGB,
             FrameFormat::RAWBGR,
         ] {
@@ -290,6 +290,12 @@ impl CameraSource {
             camera,
             sequence: 0,
         })
+    }
+
+    /// Returns the format reported by the backend. On Windows, nokhwa 0.10.11
+    /// reports the rational denominator (usually 1) instead of the FPS numerator.
+    pub fn backend_format(&self) -> CameraFormat {
+        self.camera.camera_format()
     }
 }
 
@@ -491,6 +497,7 @@ pub fn open_file(
 mod tests {
     use super::*;
     use image::{ImageBuffer, Rgba};
+    use nokhwa::utils::{ControlValueSetter, KnownCameraControl};
 
     #[test]
     fn color_bar_source_generates_sequenced_frames() -> Result<(), SourceError> {
@@ -541,6 +548,163 @@ mod tests {
             .ok_or_else(|| SourceError::Unavailable("camera delivered no frame".into()))?;
         assert_eq!(frame.format(), format);
         assert_eq!(frame.pixels().len(), format.expected_rgba_bytes()?);
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "requires the attached 1080p FHD Camera"]
+    fn measures_named_camera_at_full_hd() -> Result<(), Box<dyn std::error::Error>> {
+        const NAME: &str = "1080p FHD Camera";
+        let device = list_cameras()?
+            .into_iter()
+            .find(|device| device.name.eq_ignore_ascii_case(NAME))
+            .ok_or_else(|| SourceError::Unavailable(format!("{NAME} was not found")))?;
+        let format = VideoFormat::new(1920, 1080, 30, 1)?;
+        let mut source = CameraSource::open(device, format)?;
+        let native = source.backend_format();
+        assert_eq!(
+            (native.width(), native.height()),
+            (1920, 1080),
+            "expected native 1920x1080 MJPEG mode, got {native}"
+        );
+        assert_eq!(native.format(), FrameFormat::MJPEG);
+
+        for _ in 0..3 {
+            source
+                .read_frame()?
+                .ok_or_else(|| SourceError::Unavailable("camera warm-up frame was empty".into()))?;
+        }
+
+        let started = std::time::Instant::now();
+        let mut max_gap = std::time::Duration::ZERO;
+        let mut previous = started;
+        for expected_sequence in 3..93 {
+            let frame = source
+                .read_frame()?
+                .ok_or_else(|| SourceError::Unavailable("camera frame was empty".into()))?;
+            let now = std::time::Instant::now();
+            max_gap = max_gap.max(now.duration_since(previous));
+            previous = now;
+            assert_eq!(frame.format(), format);
+            assert_eq!(frame.sequence(), expected_sequence);
+            assert_eq!(frame.pixels().len(), format.expected_rgba_bytes()?);
+        }
+        let elapsed = started.elapsed();
+        let fps = 90.0 / elapsed.as_secs_f64();
+        eprintln!(
+            "{NAME}: 90 Full-HD frames in {:.3}s ({fps:.1} fps), max interval {:.1} ms, backend format {native} (requested 30 fps)",
+            elapsed.as_secs_f64(),
+            max_gap.as_secs_f64() * 1000.0
+        );
+        assert!(
+            fps >= 8.0,
+            "Full-HD capture degraded below the observed 10-fps baseline ({fps:.1} fps)"
+        );
+        assert!(
+            max_gap < std::time::Duration::from_secs(1),
+            "capture stalled for {:.3}s",
+            max_gap.as_secs_f64()
+        );
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "requires the attached 1080p FHD Camera"]
+    fn benchmarks_named_camera_raw_capture() -> Result<(), Box<dyn std::error::Error>> {
+        const NAME: &str = "1080p FHD Camera";
+        let device = list_cameras()?
+            .into_iter()
+            .find(|device| device.name.eq_ignore_ascii_case(NAME))
+            .ok_or_else(|| SourceError::Unavailable(format!("{NAME} was not found")))?;
+        let format = VideoFormat::new(1920, 1080, 30, 1)?;
+        let mut source = CameraSource::open(device, format)?;
+        for _ in 0..3 {
+            source.camera.frame_raw()?;
+        }
+        let started = std::time::Instant::now();
+        let mut bytes = 0usize;
+        for _ in 0..90 {
+            let frame = source.camera.frame_raw()?;
+            bytes = bytes.saturating_add(frame.len());
+        }
+        let elapsed = started.elapsed();
+        let fps = 90.0 / elapsed.as_secs_f64();
+        let mbps = bytes as f64 / elapsed.as_secs_f64() / 1_000_000.0;
+        eprintln!(
+            "{NAME}: 90 raw Full-HD MJPEG frames in {:.3}s ({fps:.1} fps, {mbps:.1} MB/s)",
+            elapsed.as_secs_f64()
+        );
+        assert!(
+            fps >= 8.0,
+            "raw Full-HD capture degraded below the observed 10-fps baseline ({fps:.1} fps)"
+        );
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "requires the attached 1080p FHD Camera"]
+    fn reports_named_camera_controls() -> Result<(), Box<dyn std::error::Error>> {
+        const NAME: &str = "1080p FHD Camera";
+        let device = list_cameras()?
+            .into_iter()
+            .find(|device| device.name.eq_ignore_ascii_case(NAME))
+            .ok_or_else(|| SourceError::Unavailable(format!("{NAME} was not found")))?;
+        let format = VideoFormat::new(1920, 1080, 30, 1)?;
+        let source = CameraSource::open(device, format)?;
+        let controls = source.camera.camera_controls()?;
+        eprintln!("supported controls for {NAME}: {}", controls.len());
+        for control in &controls {
+            eprintln!(
+                "{:?}: value={:?}, flags={:?}, active={}",
+                control.control(),
+                control.description(),
+                control.flag(),
+                control.active()
+            );
+        }
+        assert!(
+            controls
+                .iter()
+                .any(|control| control.control() == nokhwa::utils::KnownCameraControl::Exposure),
+            "camera did not expose an exposure control"
+        );
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "requires the attached 1080p FHD Camera and changes backlight compensation temporarily"]
+    fn benchmarks_full_hd_without_backlight_compensation() -> Result<(), Box<dyn std::error::Error>>
+    {
+        const NAME: &str = "1080p FHD Camera";
+        let device = list_cameras()?
+            .into_iter()
+            .find(|device| device.name.eq_ignore_ascii_case(NAME))
+            .ok_or_else(|| SourceError::Unavailable(format!("{NAME} was not found")))?;
+        let format = VideoFormat::new(1920, 1080, 30, 1)?;
+        let mut source = CameraSource::open(device, format)?;
+        let original = source
+            .camera
+            .camera_control(KnownCameraControl::BacklightComp)?;
+        source.camera.set_camera_control(
+            KnownCameraControl::BacklightComp,
+            ControlValueSetter::Boolean(false),
+        )?;
+        for _ in 0..5 {
+            source.camera.frame_raw()?;
+        }
+        let started = std::time::Instant::now();
+        for _ in 0..60 {
+            source.camera.frame_raw()?;
+        }
+        let elapsed = started.elapsed();
+        let fps = 60.0 / elapsed.as_secs_f64();
+        source
+            .camera
+            .set_camera_control(KnownCameraControl::BacklightComp, original.value())?;
+        eprintln!(
+            "{NAME}: backlight compensation off -> 60 raw Full-HD frames in {:.3}s ({fps:.1} fps); previous setting restored",
+            elapsed.as_secs_f64()
+        );
         Ok(())
     }
 }

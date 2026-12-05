@@ -6,6 +6,7 @@ Software-Videomischer nach Vorbild Blackmagic ATEM Mini Pro. Mehrere Video-Input
 ## Aktueller Stand (2026-12-05)
 - **Fertig:** Rust-Workspace; Workflow-Doku/CI; `vd-core` mit PGM/PVW, CUT/AUTO, Mix/Dip/Wipe, T-Bar und JSON-Macros; CPU-Referenzcompositor; egui-Prototyp 960×640/1280×800; direkte Stream-Deck-HID-Anbindung mit Tally; PGM-Fullscreen-Monitor; FFmpeg-MKV-Recorder.
 - **Inputs fertig:** Testmuster, Still-Image, Video/FFmpeg, UVC über `nokhwa`, NDI-Adapter über `grafton-ndi`, Windows-DXGI-Monitor-Capture. Lokale UVC-, DXGI- und ffprobe-Smoketests bestanden.
+- **1080p-Gerätetest 2026-12-05:** „1080p FHD Camera“ lieferte 1920×1080/MJPEG stabil mit 9,9–10,0 fps (nominal 30, Auto-Exposure); Rohpfad und DirectShow bestätigten denselben Wert. Vollständige 90-Frame-MKV-Pipeline wurde mit 1920×1080@30/1 per `ffprobe` verifiziert.
 - **In Arbeit:** End-to-End-1080p60/wgpu-Prüfung (der parallele CPU-Mix erreichte im Release-Smoke-Test 141,3 fps @ Full HD), Linux v4l2loopback-Output-Abnahme, Linux-Portal/PipeWire-Capture, Hardware-/Latenzabnahmen.
 - **Geblockt/außerhalb Code:** Windows-Virtual-Camera benötigt MF-COM-Provider-DLL + MSI/Registrierung; Signing-Zertifikat und Win-11-Hardwareabnahme fehlen. Keine unbelegte Signierungsannahme.
 - **Offen:** Packaging (MSI/deb/AppImage), Lizenz, signierte Updates, echte NDI- und Stream-Deck-Hardwareabnahmen.
@@ -46,7 +47,7 @@ Datenfluss: Source-Threads → Frame-Queue (neuester Frame, Drop-Policy) → Ren
    - S9 Stream-Deck-Feedback (HID-Latenz, Bild-Updates, Koexistenz mit WirelessStreamDeck-App/Elgato-Software)
 2. **Projektgerüst** – Workspace, Cargo.toml (Pins wie WSD), Lints, rustfmt/clippy, Crates, App-Start mit Fenster/Theme/Log/Fonts/Single-Instance. **erledigt; i18n/Tray/Updates bleiben Release-Arbeit.**
 3. **vd-core** – Mixer-Zustand, Transition-Engine (Cut, Auto-Mix mit Dauer, Mix/Dip/Wipe, T-Bar), Macro-Aufzeichnung/Wiedergabe (JSON), Tests. **erledigt.**
-4. **Inputs MVP** – Testbild + Datei, UVC/Capture-Card; Input-Verwaltung/Benennung. **erledigt (vier Slots, UVC/Datei/Test).**
+4. **Inputs MVP** – Testbild + Datei, UVC/Capture-Card; Input-Verwaltung/Benennung. **erledigt (vier Slots, UVC/Datei/Test; reale 1080p-Kamera-Messung dokumentiert).**
 5. **Renderer + UI MVP** – Program/Preview, Cut/Auto, Multi-Preview, Kacheln-Tally (rot/grün), Makro-Controls. **UI erledigt; CPU-Referenz bleibt bis S6-End-to-End-Prüfung.**
 6. **Outputs** – Fullscreen-Monitor und Aufnahme **erledigt als Prototyp**; virtuelle Kamera Windows + Linux offen.
 7. **Stream-Deck-Steuerung** – Gerät erkennen, Standard-Layout und Live-Feedback **erledigt**; Layout-Editor/Macro-Tasten bleiben offen.

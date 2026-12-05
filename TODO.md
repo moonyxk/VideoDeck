@@ -31,3 +31,5 @@ Offene Aufgaben außerhalb des laufenden Codes (Owner, Abnahmen, Entscheidungen)
 - [ ] Virtuelle Kamera in OBS, Zoom/Teams, Browser (Windows + Linux).
 - [ ] Fullscreen-Ausgabe auf zweitem Monitor/HDMI.
 - [ ] 1080p60-End-to-End-Latenz und Frame-Drops über reale Capture-Card messen.
+- [x] „1080p FHD Camera“ bei 1920×1080 testen: Roh-/Decode-/DirectShow-Baseline und MKV-Pipeline abgeschlossen (real 9,9–10,0 fps bei nominal 30/1; Auto-Exposure).
+- [ ] Falls 30 fps benötigt werden: Kamera-/Exposure-Steuerung um manuellen Exposure-Modus erweitern und unter besserer Beleuchtung erneut messen.

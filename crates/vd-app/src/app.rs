@@ -1415,4 +1415,76 @@ mod tests {
         #[cfg(target_os = "windows")]
         harness.get_by_label("FFmpeg installieren");
     }
+
+    #[test]
+    #[ignore = "requires the attached 1080p FHD Camera and local FFmpeg"]
+    fn records_full_hd_camera_pipeline() -> Result<(), Box<dyn std::error::Error>> {
+        use std::collections::HashSet;
+        use vd_inputs::{list_cameras, CameraSource, SourcePump};
+        use vd_outputs::{FfmpegRecorder, VideoSink};
+
+        const NAME: &str = "1080p FHD Camera";
+        let device = list_cameras()?
+            .into_iter()
+            .find(|device| device.name.eq_ignore_ascii_case(NAME))
+            .ok_or_else(|| SourceError::Unavailable(format!("{NAME} was not found")))?;
+        let format = VideoFormat::new(1920, 1080, 30, 1)?;
+        let mut source = SourcePump::start(Box::new(CameraSource::open(device, format)?))?;
+        let output = std::env::temp_dir().join(format!(
+            "videodeck-full-hd-camera-{}.mkv",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_file(&output);
+        let mut recorder = FfmpegRecorder::start(&output, format)?;
+        let mut unique_sequences = HashSet::new();
+        let mut next_tick = Instant::now();
+
+        for _ in 0..90 {
+            let frame = source
+                .read_frame()?
+                .ok_or_else(|| SourceError::Unavailable("no camera frame".into()))?;
+            unique_sequences.insert(frame.sequence());
+            recorder.write_frame(&frame)?;
+            next_tick += format.frame_duration();
+            let now = Instant::now();
+            if next_tick > now {
+                std::thread::sleep(next_tick - now);
+            } else {
+                next_tick = now;
+            }
+        }
+        recorder.finish()?;
+        drop(source);
+
+        let probe = std::process::Command::new("ffprobe")
+            .args([
+                "-v",
+                "error",
+                "-select_streams",
+                "v:0",
+                "-count_frames",
+                "-show_entries",
+                "stream=width,height,nb_read_frames,r_frame_rate",
+                "-of",
+                "csv=p=0:s=x",
+            ])
+            .arg(&output)
+            .output()?;
+        assert!(probe.status.success(), "ffprobe failed");
+        let dimensions = String::from_utf8(probe.stdout)?;
+        let dimensions = dimensions.trim();
+        assert_eq!(dimensions, "1920x1080x30/1x90");
+        assert!(
+            unique_sequences.len() >= 15,
+            "camera supplied only {} unique frames during the recording",
+            unique_sequences.len()
+        );
+        eprintln!(
+            "{NAME}: recorded 90 Full-HD frames to {} using {} unique camera frames",
+            output.display(),
+            unique_sequences.len()
+        );
+        std::fs::remove_file(output)?;
+        Ok(())
+    }
 }

@@ -7,6 +7,7 @@ Offene Aufgaben außerhalb des laufenden Codes (Owner, Abnahmen, Entscheidungen)
 - [ ] Lizenz des Projekts festlegen (`LICENSE`).
 - [x] App-ID festgelegt: `io.github.moonyxk.VideoDeck`; Bundle/Packaging-Metadaten bleiben offen.
 - [x] Travis-Linux-/Windows-Fehler in Clippy bzw. Windows-GNU-Toolchain behoben.
+- [x] Travis-Windows-1809-Testfehler behoben: Media-Foundation-gebundene Tests aus dem Containerlauf ausgenommen; GitHub Actions deckt sie auf `windows-latest` ab.
 
 ## Spikes (siehe [docs/SPIKES.md](docs/SPIKES.md))
 - [x] S1–S5 und S8 recherchiert/entschieden und dokumentiert.

@@ -14,3 +14,4 @@ Format: Datum – Entscheidung – Grund.
 - 2026-12-05 – **UVC:** `nokhwa` 0.10.11 als erster Adapter; eigene MF/V4L2-Schicht nur bei nachgewiesenem Latenz-/Hotplug-Problem.
 - 2026-12-05 – **Screen Capture:** `windows-capture` unter Windows; `ashpd`/PipeWire unter Linux. – Native APIs statt Screenshot-Polling.
 - 2026-12-05 – **Recording:** externer FFmpeg-Prozess, MKV default, Encoder zur Laufzeit; kein gebündeltes GPL/Non-Free-Binary. – Crash-Recovery und Lizenzgrenzen.
+- 2026-12-06 – **Travis Windows 1809:** Tests von `vd-app` und `vd-inputs` werden dort ausgelassen; GitHub Actions führt sie vollständig auf `windows-latest` aus. – Das Travis-Image enthält keine GUI-/Multimedia-Komponenten und damit nicht die von diesen Test-Binaries benötigten Media-Foundation-DLLs.

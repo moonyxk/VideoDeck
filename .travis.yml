@@ -42,6 +42,11 @@ before_install:
 script:
   - cargo fmt --all -- --check
   - cargo clippy --workspace --all-targets --all-features -- -D warnings
-  - cargo test --workspace --all-features
+  - |
+    if [ "$TRAVIS_OS_NAME" = "windows" ]; then
+      cargo test --workspace --all-features --exclude vd-app --exclude vd-inputs
+    else
+      cargo test --workspace --all-features
+    fi
 
 cache: cargo

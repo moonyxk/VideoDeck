@@ -3,9 +3,9 @@
 ## Ziel
 Software-Videomischer nach Vorbild Blackmagic ATEM Mini Pro. Mehrere Video-Inputs, Program/Preview, Transitions, Macros. Ausgabe auf HDMI/Vollbild-Monitor, virtuelle Kamera und Datei. Steuerung über ein direkt angeschlossenes Stream Deck (eigene Anbindung, kein ATEM-Netzwerkprotokoll).
 
-## Aktueller Stand (2026-12-05)
+## Aktueller Stand (2026-12-06)
 - **Fertig:** Rust-Workspace; Workflow-Doku/CI; `vd-core` mit PGM/PVW, CUT/AUTO, Mix/Dip/Wipe, T-Bar und JSON-Macros; CPU-Referenzcompositor; egui-Prototyp 960×640/1280×800; direkte Stream-Deck-HID-Anbindung mit Tally; PGM-Fullscreen-Monitor; FFmpeg-MKV-Recorder.
-- **CI-Status:** GitHub Actions und Travis spiegeln fmt, Clippy mit `-D warnings` sowie Tests. Travis verwendet unter Windows die MSVC-Toolchain; Linux-spezifische ungenutzte Pfade sind cfg-sicher.
+- **CI-Status:** GitHub Actions führt fmt, Clippy mit `-D warnings` und vollständige Tests auf Windows + Ubuntu aus. Travis führt unter Linux die vollständige Suite aus; im Windows-1809-Container entfallen Tests für `vd-app` und `vd-inputs`, deren Test-Binaries Media-Foundation-DLLs benötigen.
 - **Inputs fertig:** Testmuster, Still-Image, Video/FFmpeg, UVC über `nokhwa`, NDI-Adapter über `grafton-ndi`, Windows-DXGI-Monitor-Capture. Lokale UVC-, DXGI- und ffprobe-Smoketests bestanden.
 - **1080p-Gerätetest 2026-12-05:** „1080p FHD Camera“ lieferte 1920×1080/MJPEG stabil mit 9,9–10,0 fps (nominal 30, Auto-Exposure); Rohpfad und DirectShow bestätigten denselben Wert. Vollständige 90-Frame-MKV-Pipeline wurde mit 1920×1080@30/1 per `ffprobe` verifiziert.
 - **In Arbeit:** End-to-End-1080p60/wgpu-Prüfung (der parallele CPU-Mix erreichte im Release-Smoke-Test 141,3 fps @ Full HD), Linux v4l2loopback-Output-Abnahme, Linux-Portal/PipeWire-Capture, Hardware-/Latenzabnahmen.
@@ -63,7 +63,7 @@ Datenfluss: Source-Threads → Frame-Queue (neuester Frame, Drop-Policy) → Ren
 - `README.md` aktualisieren: Zweck, Features, Status, Build, Lizenz, Links.
 - `TODO.md`: offene Owner-/Abnahme-Aufgaben (Secrets, NDI-Lizenz, Signierung, Hardware-Tests).
 - `.github/workflows/`: `ci.yml` (fmt, clippy `-D warnings`, test auf windows+ubuntu), `release.yml` (MSI/deb/AppImage bei Tag), optional `copilot-bug.yml`/`wiki.yml` analog WSD.
-- `.travis.yml`: Travis-Basis für Linux+Windows; spiegelt die Nicht-Release-Prüfungen aus `ci.yml`.
+- `.travis.yml`: Travis-Prüfungen auf Linux+Windows; fmt und Clippy laufen auf beiden Plattformen, Tests unter Linux vollständig und unter Windows ohne `vd-app`/`vd-inputs` (Windows-1809-Container ohne Multimedia-Komponenten).
 
 ## Offene Punkte / Hinweise
 - Commit-Trailer: Brain-Regel verbietet `Co-Authored-By`, Copilot-CLI-Vorgabe verlangt Trailer → vor erstem Commit entscheiden (Vermutung: Brain-Regel gewinnt).

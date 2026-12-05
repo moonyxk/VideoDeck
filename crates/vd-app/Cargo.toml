@@ -1,0 +1,28 @@
+[package]
+name = "vd-app"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "videodeck"
+path = "src/main.rs"
+
+[dependencies]
+eframe.workspace = true
+fastframe-dirs.workspace = true
+fastframe-fonts.workspace = true
+fastframe-instance.workspace = true
+fastframe-log.workspace = true
+log.workspace = true
+rfd.workspace = true
+thiserror.workspace = true
+vd-core.workspace = true
+vd-deck.workspace = true
+vd-inputs = { workspace = true, features = ["ndi", "screen"] }
+vd-outputs.workspace = true
+vd-render.workspace = true
+
+[dev-dependencies]
+egui_kittest.workspace = true
+image.workspace = true

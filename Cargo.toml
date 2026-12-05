@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
+    "crates/vd-app",
     "crates/vd-core",
     "crates/vd-deck",
     "crates/vd-inputs",

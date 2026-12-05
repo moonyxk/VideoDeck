@@ -6,6 +6,7 @@ Offene Aufgaben außerhalb des laufenden Codes (Owner, Abnahmen, Entscheidungen)
 - [ ] Commit-Trailer: Brain-Regel (kein `Co-Authored-By`) vs. Copilot-CLI-Standard – vor erstem Commit klären.
 - [ ] Lizenz des Projekts festlegen (`LICENSE`).
 - [x] App-ID festgelegt: `io.github.moonyxk.VideoDeck`; Bundle/Packaging-Metadaten bleiben offen.
+- [x] Travis-Linux-/Windows-Fehler in Clippy bzw. Windows-GNU-Toolchain behoben.
 
 ## Spikes (siehe [docs/SPIKES.md](docs/SPIKES.md))
 - [x] S1–S5 und S8 recherchiert/entschieden und dokumentiert.

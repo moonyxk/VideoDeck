@@ -121,7 +121,10 @@ impl VideoDeckApp {
         Self::new_with_state(ctx, state_directory)
     }
 
-    pub fn new_with_state(ctx: &egui::Context, state_directory: PathBuf) -> Result<Self, AppError> {
+    pub fn new_with_state(
+        ctx: &egui::Context,
+        _state_directory: PathBuf,
+    ) -> Result<Self, AppError> {
         let patterns = [
             ("Farbtafeln", TestPattern::ColorBars),
             ("Kamera 2 · Test", TestPattern::Solid([160, 30, 35, 255])),
@@ -190,7 +193,7 @@ impl VideoDeckApp {
             recording_path: None,
             ffmpeg_available: crate::ffmpeg::is_available(),
             #[cfg(target_os = "windows")]
-            ffmpeg_installer: FfmpegInstaller::new(state_directory),
+            ffmpeg_installer: FfmpegInstaller::new(_state_directory),
             #[cfg(target_os = "windows")]
             ffmpeg_install_active: false,
             #[cfg(target_os = "windows")]
@@ -930,7 +933,7 @@ impl VideoDeckApp {
                             selected_text,
                             selected_camera,
                             selected_ndi,
-                            selected_screen,
+                            _selected_screen,
                             selected_test,
                         ): (
                             String,
@@ -1048,7 +1051,7 @@ impl VideoDeckApp {
                                 for (index, screen) in self.screens.iter().enumerate() {
                                     if column
                                         .selectable_label(
-                                            selected_screen == Some(index),
+                                            _selected_screen == Some(index),
                                             format!("Bildschirm · {}", screen.name),
                                         )
                                         .clicked()

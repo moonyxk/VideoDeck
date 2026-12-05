@@ -5,6 +5,7 @@ Software-Videomischer nach Vorbild Blackmagic ATEM Mini Pro. Mehrere Video-Input
 
 ## Aktueller Stand (2026-12-05)
 - **Fertig:** Rust-Workspace; Workflow-Doku/CI; `vd-core` mit PGM/PVW, CUT/AUTO, Mix/Dip/Wipe, T-Bar und JSON-Macros; CPU-Referenzcompositor; egui-Prototyp 960×640/1280×800; direkte Stream-Deck-HID-Anbindung mit Tally; PGM-Fullscreen-Monitor; FFmpeg-MKV-Recorder.
+- **CI-Status:** GitHub Actions und Travis spiegeln fmt, Clippy mit `-D warnings` sowie Tests. Travis verwendet unter Windows die MSVC-Toolchain; Linux-spezifische ungenutzte Pfade sind cfg-sicher.
 - **Inputs fertig:** Testmuster, Still-Image, Video/FFmpeg, UVC über `nokhwa`, NDI-Adapter über `grafton-ndi`, Windows-DXGI-Monitor-Capture. Lokale UVC-, DXGI- und ffprobe-Smoketests bestanden.
 - **1080p-Gerätetest 2026-12-05:** „1080p FHD Camera“ lieferte 1920×1080/MJPEG stabil mit 9,9–10,0 fps (nominal 30, Auto-Exposure); Rohpfad und DirectShow bestätigten denselben Wert. Vollständige 90-Frame-MKV-Pipeline wurde mit 1920×1080@30/1 per `ffprobe` verifiziert.
 - **In Arbeit:** End-to-End-1080p60/wgpu-Prüfung (der parallele CPU-Mix erreichte im Release-Smoke-Test 141,3 fps @ Full HD), Linux v4l2loopback-Output-Abnahme, Linux-Portal/PipeWire-Capture, Hardware-/Latenzabnahmen.

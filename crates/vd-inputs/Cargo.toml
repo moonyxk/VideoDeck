@@ -3,6 +3,7 @@ name = "vd-inputs"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+repository.workspace = true
 
 [features]
 default = []

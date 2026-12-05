@@ -1,6 +1,7 @@
 use std::ffi::OsString;
 use std::process::Command;
 
+#[cfg(target_os = "windows")]
 const INSTALLER: &str = include_str!("../../../install.ps1");
 
 pub fn is_available() -> bool {

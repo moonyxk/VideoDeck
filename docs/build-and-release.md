@@ -3,15 +3,15 @@
 ## Lokal
 ```powershell
 cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo test --workspace --all-features
 cargo run -p vd-app
 ```
 Linux benötigt u. a. `libudev-dev`, `libhidapi-dev`/`libusb`, `libv4l-dev`, Clang/libclang, X11/Wayland/PipeWire-Entwicklungspakete und NASM (siehe `ci.yml`).
 
 ## CI
 - `.github/workflows/ci.yml`: fmt, clippy (`-D warnings`), Tests auf Windows und Ubuntu.
-- `.travis.yml`: Travis-Spiegel derselben fmt-, clippy- und Test-Prüfungen auf Linux und Windows.
+- `.travis.yml`: Travis-Spiegel derselben fmt-, clippy- und Test-Prüfungen auf Linux und Windows. Der Windows-Job verwendet die MSVC-Toolchain, damit aktuelle Windows-Crates nicht vom fehlenden GNU-Werkzeug `dlltool.exe` abhängen.
 - `.github/workflows/release.yml`: bei Tag `v*` Release-Binaries bauen und als Artefakte anhängen. MSI/deb/AppImage folgen mit Phase „Packaging“.
 - FFmpeg wird nicht gebündelt. Aufnahme benötigt eine vom Nutzer installierte H.264-fähige FFmpeg-Version.
 - Windows: `install.ps1` kann FFmpeg per WinGet prüfen/installieren. VideoDeck extrahiert dieselbe eingebettete Datei in das App-State-Verzeichnis und startet sie bei Bedarf versteckt mit `-Background -Json`; Abschluss steht in `status.json`.

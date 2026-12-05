@@ -3,6 +3,7 @@ name = "vd-outputs"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+repository.workspace = true
 
 [dependencies]
 thiserror.workspace = true

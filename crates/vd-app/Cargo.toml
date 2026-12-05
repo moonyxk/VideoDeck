@@ -3,6 +3,7 @@ name = "vd-app"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+repository.workspace = true
 
 [[bin]]
 name = "videodeck"

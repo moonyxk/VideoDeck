@@ -1,6 +1,12 @@
 [workspace]
 resolver = "2"
-members = ["crates/vd-core"]
+members = [
+    "crates/vd-core",
+    "crates/vd-deck",
+    "crates/vd-inputs",
+    "crates/vd-outputs",
+    "crates/vd-render",
+]
 
 [workspace.package]
 version = "0.1.0"

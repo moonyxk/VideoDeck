@@ -1,0 +1,10 @@
+[package]
+name = "vd-render"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+rayon.workspace = true
+thiserror.workspace = true
+vd-core.workspace = true

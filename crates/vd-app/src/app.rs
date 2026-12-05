@@ -1,3 +1,5 @@
+#[cfg(target_os = "windows")]
+use crate::ffmpeg::Installer as FfmpegInstaller;
 use crate::theme;
 use eframe::egui::{self, Color32, CornerRadius, Frame, Margin, RichText, Stroke, Vec2};
 use std::path::PathBuf;
@@ -84,6 +86,15 @@ pub struct VideoDeckApp {
     output_monitor: usize,
     recorder: Option<FfmpegRecorder>,
     recording_path: Option<PathBuf>,
+    ffmpeg_available: bool,
+    #[cfg(target_os = "windows")]
+    ffmpeg_installer: FfmpegInstaller,
+    #[cfg(target_os = "windows")]
+    ffmpeg_install_active: bool,
+    #[cfg(target_os = "windows")]
+    ffmpeg_install_message: Option<String>,
+    #[cfg(target_os = "windows")]
+    ffmpeg_last_poll: Instant,
     deck: DeckManager,
     cameras: Vec<CameraDevice>,
     camera_discovery_error: Option<String>,
@@ -103,7 +114,14 @@ pub struct VideoDeckApp {
 }
 
 impl VideoDeckApp {
+    #[cfg(test)]
     pub fn new(ctx: &egui::Context) -> Result<Self, AppError> {
+        let state_directory =
+            std::env::temp_dir().join(format!("videodeck-test-{}", std::process::id()));
+        Self::new_with_state(ctx, state_directory)
+    }
+
+    pub fn new_with_state(ctx: &egui::Context, state_directory: PathBuf) -> Result<Self, AppError> {
         let patterns = [
             ("Farbtafeln", TestPattern::ColorBars),
             ("Kamera 2 · Test", TestPattern::Solid([160, 30, 35, 255])),
@@ -170,6 +188,15 @@ impl VideoDeckApp {
             output_monitor: 2,
             recorder: None,
             recording_path: None,
+            ffmpeg_available: crate::ffmpeg::is_available(),
+            #[cfg(target_os = "windows")]
+            ffmpeg_installer: FfmpegInstaller::new(state_directory),
+            #[cfg(target_os = "windows")]
+            ffmpeg_install_active: false,
+            #[cfg(target_os = "windows")]
+            ffmpeg_install_message: None,
+            #[cfg(target_os = "windows")]
+            ffmpeg_last_poll: Instant::now(),
             deck: DeckManager::new(),
             cameras,
             camera_discovery_error,
@@ -190,6 +217,8 @@ impl VideoDeckApp {
     }
 
     fn tick(&mut self) {
+        #[cfg(target_os = "windows")]
+        self.poll_ffmpeg_installer();
         for action in self.deck.poll(&self.mixer) {
             let command = match action {
                 DeckAction::SelectPreview(input) => MixerCommand::SelectPreview(input),
@@ -587,6 +616,70 @@ impl VideoDeckApp {
         self.recording_path = None;
     }
 
+    #[cfg(target_os = "windows")]
+    fn install_ffmpeg(&mut self) {
+        if self.ffmpeg_install_active {
+            return;
+        }
+        match self.ffmpeg_installer.start() {
+            Ok(status) => {
+                self.ffmpeg_install_active = !status.is_finished();
+                self.ffmpeg_install_message = Some(status.message);
+                self.ffmpeg_last_poll = Instant::now();
+                log::info!(
+                    "FFmpeg installer started in background (PID {})",
+                    status.process_id
+                );
+            }
+            Err(error) => {
+                self.error = Some(error.to_string());
+                log::warn!("could not start FFmpeg installer: {error}");
+            }
+        }
+    }
+
+    #[cfg(target_os = "windows")]
+    fn poll_ffmpeg_installer(&mut self) {
+        if !self.ffmpeg_install_active
+            || self.ffmpeg_last_poll.elapsed() < Duration::from_millis(750)
+        {
+            return;
+        }
+        self.ffmpeg_last_poll = Instant::now();
+        match self.ffmpeg_installer.poll() {
+            Ok(Some(status)) => {
+                self.ffmpeg_install_message = Some(status.message.clone());
+                if status.is_finished() {
+                    self.ffmpeg_install_active = false;
+                    if status.is_success() {
+                        if self.ffmpeg_installer.activate(&status) {
+                            self.ffmpeg_available = true;
+                            self.error = None;
+                            log::info!("FFmpeg became available: {}", status.ffmpeg_path);
+                        } else {
+                            self.error = Some(
+                                "FFmpeg wurde installiert, ist aber nicht ausführbar. Starte VideoDeck neu."
+                                    .into(),
+                            );
+                        }
+                    } else {
+                        self.error = Some(format!(
+                            "{} (Log: {})",
+                            status.message,
+                            self.ffmpeg_installer.log_file().display()
+                        ));
+                    }
+                }
+            }
+            Ok(None) => {}
+            Err(error) => {
+                self.ffmpeg_install_active = false;
+                self.error = Some(error.to_string());
+                log::warn!("could not read FFmpeg installer status: {error}");
+            }
+        }
+    }
+
     #[cfg(target_os = "linux")]
     fn toggle_virtual_camera(&mut self) {
         if let Some(mut sink) = self.virtual_camera.take() {
@@ -977,7 +1070,7 @@ impl VideoDeckApp {
     }
 
     fn footer(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             let fullscreen_label = if self.fullscreen_output {
                 "Vollbild schließen"
             } else {
@@ -1006,6 +1099,21 @@ impl VideoDeckApp {
             ));
             if ui.add(recording_button).clicked() {
                 self.toggle_recording();
+            }
+            #[cfg(target_os = "windows")]
+            if !self.ffmpeg_available {
+                if self.ffmpeg_install_active {
+                    ui.add_enabled(
+                        false,
+                        egui::Button::new(
+                            self.ffmpeg_install_message
+                                .as_deref()
+                                .unwrap_or("FFmpeg wird installiert …"),
+                        ),
+                    );
+                } else if ui.button("FFmpeg installieren").clicked() {
+                    self.install_ffmpeg();
+                }
             }
             #[cfg(target_os = "linux")]
             {
@@ -1040,7 +1148,12 @@ impl VideoDeckApp {
             let virtual_camera = "S1 offen";
             ui.label(
                 RichText::new(format!(
-                    "Virtuelle Kamera: {virtual_camera}  ·  Aufnahme: {recording}"
+                    "Virtuelle Kamera: {virtual_camera}  ·  Aufnahme: {recording}  ·  FFmpeg: {}",
+                    if self.ffmpeg_available {
+                        "bereit"
+                    } else {
+                        "fehlt"
+                    }
                 ))
                 .color(theme::MUTED),
             );
@@ -1284,5 +1397,22 @@ mod tests {
         harness.run_steps(8);
         assert!(harness.state().macro_playback.is_none());
         assert_eq!(harness.state().mixer.program(), 3);
+    }
+
+    #[test]
+    fn exposes_ffmpeg_installer_when_ffmpeg_is_missing() {
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(eframe::egui::vec2(1280.0, 800.0))
+            .with_accessibility_check(true)
+            .wgpu()
+            .build_eframe(|creation| {
+                fastframe_fonts::FontSetup::default().install(&creation.egui_ctx);
+                crate::theme::apply(&creation.egui_ctx);
+                VideoDeckApp::new(&creation.egui_ctx).expect("control surface starts")
+            });
+        harness.state_mut().ffmpeg_available = false;
+        harness.run_steps(2);
+        #[cfg(target_os = "windows")]
+        harness.get_by_label("FFmpeg installieren");
     }
 }

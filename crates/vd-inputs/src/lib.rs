@@ -348,7 +348,9 @@ pub struct FfmpegSource {
 
 impl FfmpegSource {
     pub fn open(path: impl AsRef<Path>, format: VideoFormat) -> Result<Self, SourceError> {
-        Self::open_with_ffmpeg("ffmpeg", path, format)
+        let executable = std::env::var_os("VIDEODECK_FFMPEG")
+            .unwrap_or_else(|| std::ffi::OsString::from("ffmpeg"));
+        Self::open_with_ffmpeg(executable, path, format)
     }
 
     pub fn open_with_ffmpeg(

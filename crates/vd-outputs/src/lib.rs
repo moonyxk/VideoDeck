@@ -71,7 +71,9 @@ pub struct FfmpegRecorder {
 
 impl FfmpegRecorder {
     pub fn start(path: impl AsRef<Path>, format: VideoFormat) -> Result<Self, OutputError> {
-        Self::start_with_ffmpeg("ffmpeg", path, format)
+        let executable = std::env::var_os("VIDEODECK_FFMPEG")
+            .unwrap_or_else(|| std::ffi::OsString::from("ffmpeg"));
+        Self::start_with_ffmpeg(executable, path, format)
     }
 
     pub fn start_with_ffmpeg(
@@ -138,7 +140,9 @@ pub struct V4l2LoopbackSink {
 #[cfg(target_os = "linux")]
 impl V4l2LoopbackSink {
     pub fn start(device: impl AsRef<Path>, format: VideoFormat) -> Result<Self, OutputError> {
-        Self::start_with_ffmpeg("ffmpeg", device, format)
+        let executable = std::env::var_os("VIDEODECK_FFMPEG")
+            .unwrap_or_else(|| std::ffi::OsString::from("ffmpeg"));
+        Self::start_with_ffmpeg(executable, device, format)
     }
 
     pub fn start_with_ffmpeg(

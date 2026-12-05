@@ -27,6 +27,15 @@ Virtueller Videomischer nach Vorbild des **Blackmagic Design ATEM Mini Pro**. Ru
 - Linux: libudev/HID/V4L2-Entwicklungspakete; v4l2loopback wird extern installiert
 - NDI: separat installierte NDI-6-Runtime; wird zur Laufzeit geladen
 
+Unter Windows kann VideoDeck FFmpeg im Hintergrund per WinGet installieren. Derselbe Installer ist auch direkt nutzbar:
+
+```powershell
+.\install.ps1 -Background -Quiet -Json
+.\install.ps1 -Action Check -Json
+```
+
+Wichtige Parameter: `-Action Install|Check`, `-Scope User|Machine`, `-PackageId`, `-Source`, `-Force`, `-TimeoutSeconds`, `-LogPath`, `-StatusFile`, `-Background`, `-Json`. Der Standard ist `Gyan.FFmpeg` aus der WinGet-Quelle.
+
 ## Entwicklung
 ```powershell
 cargo fmt --all -- --check

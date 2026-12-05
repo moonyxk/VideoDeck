@@ -13,6 +13,7 @@ Linux benötigt u. a. `libudev-dev`, `libhidapi-dev`/`libusb`, `libv4l-dev`, Cla
 - `.github/workflows/ci.yml`: fmt, clippy (`-D warnings`), Tests auf Windows und Ubuntu.
 - `.github/workflows/release.yml`: bei Tag `v*` Release-Binaries bauen und als Artefakte anhängen. MSI/deb/AppImage folgen mit Phase „Packaging“.
 - FFmpeg wird nicht gebündelt. Aufnahme benötigt eine vom Nutzer installierte H.264-fähige FFmpeg-Version.
+- Windows: `install.ps1` kann FFmpeg per WinGet prüfen/installieren. VideoDeck extrahiert dieselbe eingebettete Datei in das App-State-Verzeichnis und startet sie bei Bedarf versteckt mit `-Background -Json`; Abschluss steht in `status.json`.
 - Die NDI-Runtime wird nicht gebündelt. `NDI_RUNTIME_DIR_V6` kann den Pfad angeben.
 
 ## Geplant

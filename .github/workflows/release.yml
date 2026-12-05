@@ -33,6 +33,7 @@ jobs:
         with:
           name: videodeck-${{ runner.os }}
           path: |
+            install.ps1
             target/release/videodeck
             target/release/videodeck.exe
           if-no-files-found: ignore

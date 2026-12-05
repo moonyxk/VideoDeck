@@ -1,4 +1,5 @@
 mod app;
+mod ffmpeg;
 mod paths;
 mod theme;
 #[cfg(test)]
@@ -44,13 +45,17 @@ fn main() -> Result<(), Box<dyn Error>> {
             .with_min_inner_size(egui::vec2(960.0, 640.0)),
         ..eframe::NativeOptions::default()
     };
+    let state_directory = paths.dirs.state.clone();
     eframe::run_native(
         "VideoDeck",
         options,
         Box::new(|creation| {
             fastframe_fonts::FontSetup::default().install(&creation.egui_ctx);
             theme::apply(&creation.egui_ctx);
-            Ok(Box::new(VideoDeckApp::new(&creation.egui_ctx)?))
+            Ok(Box::new(VideoDeckApp::new_with_state(
+                &creation.egui_ctx,
+                state_directory,
+            )?))
         }),
     )?;
     Ok(())
